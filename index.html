@@ -3,114 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Онлайн-магазин | Демо</title>
-   <script src="https://telegram.org"></script>
+    <title>Розробка ботів | Акції та Тарифи</title>
+    <script src="https://telegram.org"></script>
     <style>
         body {
-            background-color: var(--tg-theme-bg-color, #181818);
-            color: var(--tg-theme-text-color, #ffffff);
+            background-color: #181818;
+            color: #ffffff;
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 15px;
         }
-        h2 { text-align: center; margin-bottom: 20px; }
+        h2 { text-align: center; margin-bottom: 6px; font-size: 20px; }
+        .subtitle { text-align: center; color: #aaaaaa; font-size: 13px; margin-bottom: 18px; }
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
         .card {
-            background: var(--tg-theme-secondary-bg-color, #252525);
+            background: #252525;
             border-radius: 14px;
-            padding: 12px;
+            padding: 14px;
             text-align: center;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            border: 1px solid #333;
         }
-        .emoji { font-size: 45px; margin: 10px 0; }
-        .title { font-weight: bold; font-size: 15px; margin-bottom: 5px; }
-        .price { color: #34c759; font-weight: bold; margin-bottom: 10px; }
+        .card.promo {
+            border: 1px solid #ff9500;
+            background: #2b241a;
+        }
+        .badge {
+            background: #ff9500;
+            color: #000;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .emoji { font-size: 38px; margin: 6px 0; }
+        .title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+        .desc { font-size: 12px; color: #bbbbbb; margin-bottom: 8px; }
+        .price { color: #34c759; font-weight: bold; margin-bottom: 10px; font-size: 15px; }
         .btn {
             background: #007aff;
             color: white;
             border: none;
-            padding: 10px;
+            padding: 9px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 13px;
         }
         .btn.added { background: #34c759; }
     </style>
 </head>
 <body>
-    <h2>🛍 Каталог товарів (Приклад)</h2>
-    <div class="grid" id="catalog"></div>
+    <h2>🤖 Створення Telegram-ботів</h2>
+    <div class="subtitle">Обери вигідний тариф або акцію для свого бізнесу</div>
+
+    <div class="grid">
+        <div class="card">
+            <div>
+                <div class="emoji">⚡</div>
+                <div class="title">Бот-візитівка</div>
+                <div class="desc">Кнопки прайсу, контакти та графік роботи</div>
+                <div class="price">150 грн</div>
+            </div>
+            <button class="btn" onclick="toggleItem(this, 'Бот-візитівка', 150)">Обрати</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="emoji">🛍</div>
+                <div class="title">Бот для заявок</div>
+                <div class="desc">Прийом замовлень прямо вам у Telegram</div>
+                <div class="price">250 грн</div>
+            </div>
+            <button class="btn" onclick="toggleItem(this, 'Бот для заявок', 250)">Обрати</button>
+        </div>
+
+        <div class="card promo">
+            <div>
+                <div class="badge">🔥 АКЦІЯ 2+1</div>
+                <div class="emoji">🎁</div>
+                <div class="title">Замов 2 — 3-й в подарунок!</div>
+                <div class="desc">3 боти для різних каналів або магазинів</div>
+                <div class="price">400 грн</div>
+            </div>
+            <button class="btn" onclick="toggleItem(this, 'Акція 2+1 (3 боти)', 400)">Обрати</button>
+        </div>
+
+        <div class="card promo">
+            <div>
+                <div class="badge">💎 БОГАТИЙ ПАКЕТ</div>
+                <div class="emoji">🚀</div>
+                <div class="title">Бот + Міні-сайт + 24/7</div>
+                <div class="desc">Повний запуск у хмарі без вашого ПК</div>
+                <div class="price">350 грн</div>
+            </div>
+            <button class="btn" onclick="toggleItem(this, 'Бот + Міні-сайт 24/7', 350)">Обрати</button>
+        </div>
+    </div>
 
     <script>
-        let tg = window.Telegram.WebApp;
-        tg.expand();
-
-        // Список товарів (можна легко міняти під будь-який магазин!)
-        const products = [
-            { id: 1, name: "Кросівки Air", price: 2400, icon: "👟" },
-            { id: 2, name: "Худі Oversize", price: 1350, icon: "🧥" },
-            { id: 3, name: "Кепка Classic", price: 550, icon: "🧢" },
-            { id: 4, name: "Рюкзак City", price: 1100, icon: "🎒" }
-        ];
-
         let cart = [];
+        let tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) tg.expand();
 
-        const catalogDiv = document.getElementById("catalog");
-        products.forEach(item => {
-            const card = document.createElement("div");
-            card.className = "card";
-            card.innerHTML = `
-                <div>
-                    <div class="emoji">${item.icon}</div>
-                    <div class="title">${item.name}</div>
-                    <div class="price">${item.price} грн</div>
-                </div>
-                <button class="btn" id="btn-${item.id}" onclick="toggleItem(${item.id})">Додати</button>
-            `;
-            catalogDiv.appendChild(card);
-        });
-
-        function toggleItem(id) {
-            const item = products.find(p => p.id === id);
-            const index = cart.findIndex(c => c.id === id);
-            const btn = document.getElementById(`btn-${id}`);
-
+        function toggleItem(btn, name, price) {
+            const index = cart.findIndex(item => item.name === name);
             if (index === -1) {
-                cart.push(item);
-                btn.innerText = "У кошику ✓";
+                cart.push({ name: name, price: price });
+                btn.innerText = "Обрано ✓";
                 btn.classList.add("added");
             } else {
                 cart.splice(index, 1);
-                btn.innerText = "Додати";
+                btn.innerText = "Обрати";
                 btn.classList.remove("added");
             }
 
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            updateMainButton();
-        }
-
-        function updateMainButton() {
-            if (cart.length > 0) {
-                let total = cart.reduce((sum, item) => sum + item.price, 0);
-                tg.MainButton.setText(`Оформити замовлення (${total} грн)`);
-                tg.MainButton.show();
-            } else {
-                tg.MainButton.hide();
+            if (tg && tg.MainButton) {
+                if (cart.length > 0) {
+                    let total = cart.reduce((sum, i) => sum + i.price, 0);
+                    tg.MainButton.setText("Замовити (" + total + " грн)");
+                    tg.MainButton.show();
+                } else {
+                    tg.MainButton.hide();
+                }
             }
         }
-
-        // Коли клієнт тисне головну кнопку знизу — відправляємо замовлення в бот!
-        Telegram.WebApp.onEvent("mainButtonClicked", function() {
-            let names = cart.map(i => `${i.name} (${i.price} грн)`).join(", ");
-            let total = cart.reduce((sum, item) => sum + item.price, 0);
-            tg.sendData(`Замовлення з магазину: ${names}. Разом: ${total} грн`);
-        });
     </script>
 </body>
 </html>
