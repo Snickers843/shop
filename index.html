@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-магазин | Демо</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #181818);
+            color: var(--tg-theme-text-color, #ffffff);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+        }
+        h2 { text-align: center; margin-bottom: 20px; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #252525);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .emoji { font-size: 45px; margin: 10px 0; }
+        .title { font-weight: bold; font-size: 15px; margin-bottom: 5px; }
+        .price { color: #34c759; font-weight: bold; margin-bottom: 10px; }
+        .btn {
+            background: #007aff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn.added { background: #34c759; }
+    </style>
+</head>
+<body>
+    <h2>🛍 Каталог товарів (Приклад)</h2>
+    <div class="grid" id="catalog"></div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Список товарів (можна легко міняти під будь-який магазин!)
+        const products = [
+            { id: 1, name: "Кросівки Air", price: 2400, icon: "👟" },
+            { id: 2, name: "Худі Oversize", price: 1350, icon: "🧥" },
+            { id: 3, name: "Кепка Classic", price: 550, icon: "🧢" },
+            { id: 4, name: "Рюкзак City", price: 1100, icon: "🎒" }
+        ];
+
+        let cart = [];
+
+        const catalogDiv = document.getElementById("catalog");
+        products.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <div>
+                    <div class="emoji">${item.icon}</div>
+                    <div class="title">${item.name}</div>
+                    <div class="price">${item.price} грн</div>
+                </div>
+                <button class="btn" id="btn-${item.id}" onclick="toggleItem(${item.id})">Додати</button>
+            `;
+            catalogDiv.appendChild(card);
+        });
+
+        function toggleItem(id) {
+            const item = products.find(p => p.id === id);
+            const index = cart.findIndex(c => c.id === id);
+            const btn = document.getElementById(`btn-${id}`);
+
+            if (index === -1) {
+                cart.push(item);
+                btn.innerText = "У кошику ✓";
+                btn.classList.add("added");
+            } else {
+                cart.splice(index, 1);
+                btn.innerText = "Додати";
+                btn.classList.remove("added");
+            }
+
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            updateMainButton();
+        }
+
+        function updateMainButton() {
+            if (cart.length > 0) {
+                let total = cart.reduce((sum, item) => sum + item.price, 0);
+                tg.MainButton.setText(`Оформити замовлення (${total} грн)`);
+                tg.MainButton.show();
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        // Коли клієнт тисне головну кнопку знизу — відправляємо замовлення в бот!
+        Telegram.WebApp.onEvent("mainButtonClicked", function() {
+            let names = cart.map(i => `${i.name} (${i.price} грн)`).join(", ");
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            tg.sendData(`Замовлення з магазину: ${names}. Разом: ${total} грн`);
+        });
+    </script>
+</body>
+</html>
