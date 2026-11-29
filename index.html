@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Розробка ботів | Акції та Тарифи</title>
+    <title>Розробка ботів | Магазин та Акції</title>
     <script src="https://telegram.org"></script>
     <style>
         body {
@@ -12,9 +12,25 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 15px;
+            padding-bottom: 80px;
         }
-        h2 { text-align: center; margin-bottom: 6px; font-size: 20px; }
-        .subtitle { text-align: center; color: #aaaaaa; font-size: 13px; margin-bottom: 18px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        h2 { margin: 0; font-size: 18px; }
+        .cart-open-btn {
+            background: #ff9500;
+            color: #000;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -44,7 +60,7 @@
             display: inline-block;
             margin-bottom: 6px;
         }
-        .emoji { font-size: 38px; margin: 6px 0; }
+        .emoji { font-size: 36px; margin: 6px 0; }
         .title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
         .desc { font-size: 12px; color: #bbbbbb; margin-bottom: 8px; }
         .price { color: #34c759; font-weight: bold; margin-bottom: 10px; font-size: 15px; }
@@ -59,12 +75,115 @@
             font-size: 13px;
         }
         .btn.added { background: #34c759; }
+
+        /* Модальне вікно кошика та оплати */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #222;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 16px;
+            padding: 20px;
+            box-sizing: border-box;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2c2c2e;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .del-btn {
+            background: #ff3b30;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+        .card-box {
+            background: #1c1c1e;
+            border: 1px dashed #34c759;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 12px 0;
+        }
+        .card-num {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #34c759;
+            margin: 6px 0;
+        }
+        .copy-btn {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #181818;
+            color: white;
+            box-sizing: border-box;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+        .pay-btn {
+            background: #34c759;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
-    <h2>🤖 Створення Telegram-ботів</h2>
-    <div class="subtitle">Обери вигідний тариф або акцію для свого бізнесу</div>
 
+    <div class="header">
+        <h2>🤖 Тарифи та Акції</h2>
+        <button class="cart-open-btn" onclick="openCart()">🛒 Кошик (<span id="cart-count">0</span>)</button>
+    </div>
+    
     <div class="grid">
         <div class="card">
             <div>
@@ -73,7 +192,7 @@
                 <div class="desc">Кнопки прайсу, контакти та графік роботи</div>
                 <div class="price">150 грн</div>
             </div>
-            <button class="btn" onclick="toggleItem(this, 'Бот-візитівка', 150)">Обрати</button>
+            <button class="btn" id="btn-0" onclick="toggleItem(0, 'Бот-візитівка', 150)">У кошик</button>
         </div>
 
         <div class="card">
@@ -83,7 +202,7 @@
                 <div class="desc">Прийом замовлень прямо вам у Telegram</div>
                 <div class="price">250 грн</div>
             </div>
-            <button class="btn" onclick="toggleItem(this, 'Бот для заявок', 250)">Обрати</button>
+            <button class="btn" id="btn-1" onclick="toggleItem(1, 'Бот для заявок', 250)">У кошик</button>
         </div>
 
         <div class="card promo">
@@ -94,7 +213,7 @@
                 <div class="desc">3 боти для різних каналів або магазинів</div>
                 <div class="price">400 грн</div>
             </div>
-            <button class="btn" onclick="toggleItem(this, 'Акція 2+1 (3 боти)', 400)">Обрати</button>
+            <button class="btn" id="btn-2" onclick="toggleItem(2, 'Акція 2+1 (3 боти)', 400)">У кошик</button>
         </div>
 
         <div class="card promo">
@@ -105,7 +224,33 @@
                 <div class="desc">Повний запуск у хмарі без вашого ПК</div>
                 <div class="price">350 грн</div>
             </div>
-            <button class="btn" onclick="toggleItem(this, 'Бот + Міні-сайт 24/7', 350)">Обрати</button>
+            <button class="btn" id="btn-3" onclick="toggleItem(3, 'Бот + Міні-сайт 24/7', 350)">У кошик</button>
+        </div>
+    </div>
+
+    <!-- Вікно Кошика та Оплати -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin:0;">🛒 Ваш кошик</h3>
+                <button class="close-btn" onclick="closeCart()">✖</button>
+            </div>
+            
+            <div id="cart-items">Кошик порожній</div>
+            <h3 id="total-sum" style="text-align:right; color:#34c759;">Разом: 0 грн</h3>
+
+            <div id="payment-block" style="display:none;">
+                <div class="card-box">
+                    <div style="font-size:12px; color:#aaa;">Переказ на картку (Моно / Приват):</div>
+                    <div class="card-num" id="cardNumber">4441 1144 0000 0000</div>
+                    <button class="copy-btn" onclick="copyCard()">📋 Скопіювати номер картки</button>
+                </div>
+
+                <label style="font-size:13px; color:#ccc;">Ваш Telegram (@нік) або телефон:</label>
+                <input type="text" id="clientContact" placeholder="@username або +380...">
+
+                <button class="pay-btn" onclick="confirmOrder()">✅ Я оплатив — підтвердити замовлення</button>
+            </div>
         </div>
     </div>
 
@@ -114,28 +259,38 @@
         let tg = window.Telegram ? window.Telegram.WebApp : null;
         if (tg) tg.expand();
 
-        function toggleItem(btn, name, price) {
-            const index = cart.findIndex(item => item.name === name);
+        function toggleItem(id, name, price) {
+            const index = cart.findIndex(item => item.id === id);
+            const btn = document.getElementById("btn-" + id);
+
             if (index === -1) {
-                cart.push({ name: name, price: price });
-                btn.innerText = "Обрано ✓";
+                cart.push({ id: id, name: name, price: price });
+                btn.innerText = "У кошику ✓";
                 btn.classList.add("added");
             } else {
                 cart.splice(index, 1);
-                btn.innerText = "Обрати";
+                btn.innerText = "У кошик";
                 btn.classList.remove("added");
             }
-
-            if (tg && tg.MainButton) {
-                if (cart.length > 0) {
-                    let total = cart.reduce((sum, i) => sum + i.price, 0);
-                    tg.MainButton.setText("Замовити (" + total + " грн)");
-                    tg.MainButton.show();
-                } else {
-                    tg.MainButton.hide();
-                }
-            }
+            updateCounter();
         }
-    </script>
-</body>
-</html>
+
+        function updateCounter() {
+            document.getElementById("cart-count").innerText = cart.length;
+        }
+
+        function openCart() {
+            const itemsDiv = document.getElementById("cart-items");
+            const payBlock = document.getElementById("payment-block");
+            
+            if (cart.length === 0) {
+                itemsDiv.innerHTML = "<p style='color:#888; text-align:center;'>Ви ще нічого не обрали.</p>";
+                document.getElementById("total-sum").innerText = "Разом: 0 грн";
+                payBlock.style.display = "none";
+            } else {
+                itemsDiv.innerHTML = "";
+                let total = 0;
+                cart.forEach((item, idx) => {
+                    total += item.price;
+                    itemsDiv.innerHTML += `
+                        <div class="cart-item">
